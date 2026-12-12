@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小卖部 · 巴西龟小铺 🐢</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #f9f3e7;
+    font-family: 'Comic Sans MS', 'Chalkboard SE', '幼圆', 'Yuanti SC', sans-serif;
+    display: flex; flex-direction: column; align-items: center;
+    min-height: 100vh; padding: 1.5rem 1rem;
+  }
+  .top-bar {
+    width:100%; max-width:1000px; display:flex; flex-direction:column;
+    align-items:center; gap:.8rem; margin-bottom:1.2rem;
+  }
+  .mode-bar { display:flex; gap:.8rem; flex-wrap:wrap; justify-content:center; }
+  .mode-btn {
+    background:#ffe0b5; border:none; border-radius:40px; padding:.7rem 1.6rem;
+    font-size:1.1rem; font-weight:700; color:#4b2e1a; cursor:pointer;
+    box-shadow:0 5px 0 #b46f3a; border:2px solid #fff0d6; transition:all .06s linear;
+  }
+  .mode-btn:active { transform:translateY(4px); box-shadow:0 1px 0 #b46f3a; }
+  .mode-btn.active { background:#a5d6a5; color:#1e4a1e; box-shadow:0 5px 0 #6b9e6b; }
+  .global-save-bar {
+    display:flex; justify-content:center; align-items:center; gap:.6rem; flex-wrap:wrap;
+    background:#e8e7f5; border:3px solid #9c9ccf; border-radius:30px;
+    padding:.6rem 1.2rem; box-shadow:0 4px 0 #7f7fa7; width:100%;
+  }
+  .global-save-bar button {
+    background:#c5c5ee; border:none; border-radius:30px; padding:.5rem 1.1rem;
+    font-size:.95rem; font-weight:700; color:#2e2e5a; cursor:pointer;
+    box-shadow:0 4px 0 #8f8fc0; border:2px solid #e2e2f7; transition:all .06s linear;
+  }
+  .global-save-bar button:active { transform:translateY(3px); box-shadow:0 1px 0 #8f8fc0; }
+  .global-save-bar button:disabled { opacity:.55; cursor:not-allowed; transform:translateY(2px); }
+  .global-folder-status { font-size:.9rem; color:#4a4a7a; align-self:center; font-weight:600; }
+  .json-maker {
+    width:100%; background:#fffdf8; border:3px solid #b4a36b; border-radius:30px;
+    padding:1rem 1.2rem; box-shadow:0 6px 0 #d8c79a;
+  }
+  .json-maker-head {
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;
+    gap:.6rem; margin-bottom:.7rem;
+  }
+  .json-maker-title { font-size:1.2rem; font-weight:700; color:#5a4a1e; }
+  .json-maker-actions { display:flex; gap:.5rem; flex-wrap:wrap; }
+  .json-maker-actions button {
+    background:#ffd9a5; border:none; border-radius:30px; padding:.45rem 1rem;
+    font-size:.9rem; font-weight:700; color:#5a3d1e; cursor:pointer;
+    box-shadow:0 4px 0 #c99b5e; border:2px solid #fff0d6; transition:all .06s linear;
+  }
+  .json-maker-actions button:active { transform:translateY(3px); box-shadow:0 1px 0 #c99b5e; }
+  .json-maker-actions button.green { background:#a5d6a5; color:#1e4a1e; box-shadow:0 4px 0 #6b9e6b; }
+  .json-maker-actions button.red { background:#f8bbbb; color:#6b1e1e; box-shadow:0 4px 0 #c98c8c; }
+  .json-maker textarea {
+    width:100%; min-height:240px; resize:vertical; font-family:Consolas, Monaco, monospace;
+    font-size:.85rem; line-height:1.5; padding:.7rem; border-radius:18px;
+    border:2px solid #d8c79a; background:#fffcf5; color:#3d2b1c; outline:none;
+  }
+  .json-maker textarea:focus { border-color:#b4a36b; box-shadow:0 0 0 3px #f3e6c8; }
+  .json-status { font-size:.85rem; margin-top:.5rem; font-weight:600; min-height:1.2em; }
+  .json-status.ok { color:#1e7a1e; }
+  .json-status.err { color:#b1421b; }
+  .shops-wrap { width:100%; max-width:1000px; display:flex; flex-direction:column; gap:2rem; }
+  .shops-wrap.multi { max-width:3200px; flex-direction:row; align-items:flex-start; justify-content:center; flex-wrap:wrap; }
+  .shops-wrap.multi .shop { flex:1 1 300px; max-width:1000px; min-width:300px; }
+  @media (max-width:1200px) { .shops-wrap.multi { flex-direction:column; align-items:center; } .shops-wrap.multi .shop { width:100%; } }
+  .shop {
+    width:100%; background:#fffdf8;
+    border-radius:48px 48px 32px 32px;
+    box-shadow:0 12px 28px rgba(0,0,0,.1), 0 4px 10px rgba(0,0,0,.05);
+    padding:2rem 1.8rem; border:4px solid #ffe0b5;
+  }
+  .shop.p1 { border-color:#ffb882; }
+  .shop.p2 { border-color:#86c2b4; background:#f6fdfb; }
+  .shop.p3 { border-color:#9c9ccf; background:#f8f7ff; }
+  .shop-header { text-align:center; margin-bottom:1.6rem; }
+  .shop-header h1 {
+    font-size:2.6rem; background:#ffb882; display:inline-block;
+    padding:.3rem 2rem; border-radius:60px; color:#4b2e1a;
+    box-shadow:0 5px 0 #b46f3a; letter-spacing:2px; font-weight:700;
+    border:2px solid #ffdbb5; transform:rotate(-1deg);
+  }
+  .shop.p2 .shop-header h1 { background:#a8e0d2; color:#1f4d44; box-shadow:0 5px 0 #5d9184; border-color:#d6f3eb; }
+  .shop.p3 .shop-header h1 { background:#c5c5ee; color:#2e2e5a; box-shadow:0 5px 0 #8f8fc0; border-color:#e2e2f7; }
+  .shop-header p {
+    font-size:1.1rem; color:#7a5a3a; margin-top:.7rem;
+    background:#fff2e0; display:inline-block; padding:.3rem 1.6rem;
+    border-radius:30px; border:2px dashed #ffb882;
+  }
+  .wallet-bar {
+    display:flex; align-items:center; justify-content:center; gap:.8rem;
+    flex-wrap:wrap; background:#fffbe7; border:3px solid #b4a36b;
+    border-radius:30px; padding:.7rem 1.2rem; margin-bottom:1.4rem;
+    box-shadow:0 4px 0 #d8c79a;
+  }
+  .wallet-bar .label { font-size:1.2rem; font-weight:700; color:#5a4a1e; }
+  .wallet-bar .amount { font-size:1.7rem; font-weight:700; color:#c77b1c; }
+  .wallet-bar .hint { font-size:.9rem; color:#8a7a4a; }
+  .stock-section {
+    background:#e7f0e7; border-radius:36px; padding:1.4rem 1.6rem;
+    border:3px solid #9cbf9c;
+    box-shadow:inset 0 0 0 4px #f4fbf4, 0 8px 0 #7fa07f; margin-bottom:1.6rem;
+  }
+  .stock-header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.6rem; margin-bottom:1rem; }
+  .stock-title { font-size:1.7rem; color:#214a21; font-weight:700; }
+  .stock-title span { background:#a5d6a5; padding:.15rem 1rem; border-radius:40px; font-size:1.5rem; }
+  .stock-actions { display:flex; flex-wrap:wrap; gap:.8rem; margin-bottom:1rem; }
+  .stock-btn {
+    background:#a5d6a5; border:none; border-radius:40px;
+    padding:.65rem 1.4rem; font-size:1.15rem; font-weight:700;
+    color:#1e4a1e; cursor:pointer; box-shadow:0 5px 0 #6b9e6b;
+    transition:all .06s linear; border:2px solid #d6f0d6;
+  }
+  .stock-btn:active { transform:translateY(4px); box-shadow:0 1px 0 #6b9e6b; }
+  .stock-btn:disabled { opacity:.55; cursor:not-allowed; transform:translateY(2px); }
+  .stock-btn.danger { background:#f8bbbb; color:#6b1e1e; box-shadow:0 5px 0 #c98c8c; }
+  .stock-list { display:flex; flex-direction:column; gap:.7rem; }
+  .stock-card {
+    background:#fffcf5; border-radius:24px; padding:.8rem 1.2rem;
+    border:1px solid #bfd8bf; box-shadow:0 2px 0 #a8c4a8;
+    display:flex; align-items:center; justify-content:space-between;
+    flex-wrap:wrap; gap:.5rem;
+  }
+  .stock-info { display:flex; align-items:center; gap:.6rem; font-size:1.15rem; }
+  .stock-badge { background:#cfe8cf; color:#214a21; font-weight:700; padding:.2rem .8rem; border-radius:30px; font-size:.95rem; }
+  .stock-earn { color:#1e7a1e; font-weight:700; }
+  .empty-stock { text-align:center; color:#6f8f6f; font-size:1.15rem; padding:1rem; background:#f4fbf4; border-radius:24px; font-style:italic; }
+  .toast-message {
+    background:#a5d6a5; color:#1e4a1e; padding:.5rem 1.2rem;
+    border-radius:30px; font-size:1rem; font-weight:600;
+    text-align:center; margin-bottom:1rem; display:none;
+    border:2px solid #6b9e6b;
+  }
+  .shop-divider { text-align:center; color:#c8a27b; font-size:1.1rem; margin:1.4rem 0 .8rem; font-weight:700; letter-spacing:2px; }
+  .product-grid {
+    display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr));
+    gap:1.2rem; margin:1.2rem 0 2.2rem;
+  }
+  .product-card {
+    background:#fff5e9; border-radius:28px; padding:1rem .6rem 1.4rem;
+    display:flex; flex-direction:column; align-items:center; text-align:center;
+    box-shadow:0 6px 0 #e6c9a8, 0 8px 14px rgba(0,0,0,.08);
+    border:2px solid #ffdbb5;
+  }
+  .product-emoji { font-size:3.2rem; line-height:1.2; margin-bottom:.3rem; }
+  .product-name { font-size:1.25rem; font-weight:700; color:#4d2e1b; background:#ffe5cc; padding:.25rem .6rem; border-radius:30px; margin-bottom:.4rem; display:inline-block; }
+  .product-price { font-size:1.05rem; color:#b45f2e; font-weight:600; margin-bottom:.8rem; background:#fff0e0; padding:.2rem .8rem; border-radius:20px; border:1px solid #f3c9a5; }
+  .buy-btn {
+    background:#ffb882; border:none; border-radius:40px; padding:.6rem 1.2rem;
+    font-size:1.05rem; font-weight:700; color:#3d2b1c; cursor:pointer;
+    box-shadow:0 5px 0 #b46f3a; transition:all .06s linear;
+    border:2px solid #ffe3c4; width:90%;
+  }
+  .buy-btn:active { transform:translateY(4px); box-shadow:0 1px 0 #b46f3a; }
+  .buy-btn:disabled { opacity:.5; cursor:not-allowed; transform:translateY(2px); box-shadow:0 3px 0 #b46f3a; }
+  .cart-section {
+    background:#e7d8c4; border-radius:36px; padding:1.6rem;
+    border:3px solid #c8aa87; box-shadow:inset 0 0 0 4px #f9f0e2, 0 8px 0 #a78662;
+    margin-bottom:1.6rem;
+  }
+  .cart-header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; margin-bottom:1rem; }
+  .cart-title { font-size:1.8rem; color:#412f1f; display:flex; align-items:center; gap:.5rem; }
+  .cart-title span { background:#ffae6b; padding:.2rem 1.2rem; border-radius:40px; font-size:1.5rem; }
+  .total-price { background:#fff2d7; font-size:1.4rem; font-weight:700; padding:.5rem 1.4rem; border-radius:30px; border:2px solid #b48b5e; color:#38281a; }
+  .total-price span { color:#d4481c; font-size:1.8rem; }
+  .cart-items {
+    display:flex; flex-direction:column; gap:.7rem; max-height:260px;
+    overflow-y:auto; padding:1rem; margin-bottom:1rem;
+    background:#f9efe2; border-radius:24px;
+  }
+  .cart-item {
+    display:flex; align-items:center; justify-content:space-between;
+    background:#fffcf5; padding:.6rem 1.2rem; border-radius:40px;
+    border:1px solid #e3c7ab; font-size:1.1rem; box-shadow:0 2px 0 #dbb58b;
+    gap:.4rem; flex-wrap:wrap;
+  }
+  .cart-item-emoji { font-size:1.5rem; margin-right:.4rem; }
+  .cart-item-name { font-weight:600; color:#4d2e1b; flex:1; min-width:70px; }
+  .cart-item-qty { background:#ffdbb5; padding:.2rem .8rem; border-radius:30px; margin:0 .4rem; font-weight:700; }
+  .cart-item-subtotal { font-weight:700; color:#b1421b; min-width:70px; text-align:right; }
+  .cart-buy-btn {
+    background:#ffb882; border:none; border-radius:30px; padding:.35rem .9rem;
+    font-size:.95rem; font-weight:700; color:#3d2b1c; cursor:pointer;
+    box-shadow:0 3px 0 #b46f3a; border:2px solid #ffe3c4; transition:all .06s linear;
+  }
+  .cart-buy-btn:active { transform:translateY(3px); box-shadow:0 1px 0 #b46f3a; }
+  .cart-buy-btn:disabled { opacity:.5; cursor:not-allowed; transform:translateY(1px); }
+  .empty-cart-message { text-align:center; color:#9b7a5b; font-size:1.2rem; padding:1rem; background:#fff7ec; border-radius:30px; font-style:italic; }
+  .clear-cart-btn {
+    background:#efc7a6; border:none; border-radius:40px; padding:.6rem 1.8rem;
+    font-size:1.15rem; font-weight:700; color:#412f1f; cursor:pointer;
+    box-shadow:0 4px 0 #b48b5e; transition:all .06s linear;
+    border:2px solid #ffe3c4; letter-spacing:1px; margin-top:.4rem;
+  }
+  .clear-cart-btn:active { transform:translateY(3px); box-shadow:0 1px 0 #b48b5e; }
+  .bag-section {
+    background:#e8e7f5; border-radius:36px; padding:1.4rem 1.6rem;
+    border:3px solid #9c9ccf;
+    box-shadow:inset 0 0 0 4px #f6f5fc, 0 8px 0 #7f7fa7; margin-bottom:1.6rem;
+  }
+  .bag-header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.6rem; margin-bottom:1rem; }
+  .bag-title { font-size:1.7rem; color:#2e2e5a; font-weight:700; }
+  .bag-title span { background:#c5c5ee; padding:.15rem 1rem; border-radius:40px; font-size:1.5rem; }
+  .bag-grid { display:flex; flex-wrap:wrap; gap:.7rem; }
+  .bag-item {
+    background:#fffcf5; border-radius:22px; padding:.6rem .9rem;
+    border:1px solid #c5c5e0; box-shadow:0 2px 0 #b0b0d0;
+    display:flex; align-items:center; gap:.5rem; font-size:1.05rem;
+  }
+  .bag-item .bag-emoji { font-size:1.5rem; }
+  .bag-item .bag-count { background:#d6d6f5; color:#2e2e5a; font-weight:700; border-radius:20px; padding:.1rem .6rem; font-size:.95rem; }
+  .bag-use-btn {
+    background:#c5c5ee; border:none; border-radius:20px; padding:.25rem .7rem;
+    font-size:.9rem; font-weight:700; color:#2e2e5a; cursor:pointer;
+    box-shadow:0 3px 0 #8f8fc0; border:1px solid #e2e2f7;
+  }
+  .bag-use-btn:active { transform:translateY(2px); box-shadow:0 1px 0 #8f8fc0; }
+  .empty-bag { text-align:center; color:#6f6f95; font-size:1.15rem; padding:1rem; background:#f6f5fc; border-radius:24px; font-style:italic; width:100%; }
+  .nest-section {
+    background:#f5ece0; border-radius:36px; padding:1.4rem 1.6rem;
+    border:3px solid #cbb18a;
+    box-shadow:inset 0 0 0 4px #fdf8f0, 0 8px 0 #a78662; margin-bottom:1.6rem;
+  }
+  .nest-header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.6rem; margin-bottom:1rem; }
+  .nest-title { font-size:1.7rem; color:#5a3d1e; font-weight:700; }
+  .nest-title span { background:#ffd9a5; padding:.15rem 1rem; border-radius:40px; font-size:1.5rem; }
+  .nest-hint { font-size:.95rem; color:#8a6a42; }
+  .nest-list { display:flex; flex-direction:column; gap:.7rem; }
+  .nest-card {
+    background:#fffcf5; border-radius:24px; padding:.8rem 1.2rem;
+    border:1px solid #e0c8a5; box-shadow:0 2px 0 #cbb18a;
+    display:flex; align-items:center; justify-content:space-between;
+    flex-wrap:wrap; gap:.6rem; font-size:1.1rem;
+  }
+  .nest-status { font-weight:700; color:#b4601e; }
+  .nest-status.done { color:#1e7a1e; }
+  .nest-btn {
+    background:#ffd9a5; border:none; border-radius:30px; padding:.4rem 1rem;
+    font-size:1rem; font-weight:700; color:#5a3d1e; cursor:pointer;
+    box-shadow:0 4px 0 #c99b5e; border:2px solid #fff0d6; transition:all .06s linear;
+  }
+  .nest-btn:active { transform:translateY(3px); box-shadow:0 1px 0 #c99b5e; }
+  .nest-btn:disabled { opacity:.5; cursor:not-allowed; transform:translateY(1px); }
+  .empty-nest { text-align:center; color:#9b7a5b; font-size:1.15rem; padding:1rem; background:#fdf8f0; border-radius:24px; font-style:italic; }
+  .turtle-badge { font-size:1.4rem; }
+
+  /* ===== 养殖模块：3 个缸 ===== */
+  .farm-section {
+    background:#e3f3ef; border-radius:36px; padding:1.4rem 1.6rem;
+    border:3px solid #86c2b4;
+    box-shadow:inset 0 0 0 4px #f2fbf8, 0 8px 0 #6da295; margin-bottom:1.6rem;
+  }
+  .farm-header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.6rem; margin-bottom:1rem; }
+  .farm-title { font-size:1.7rem; color:#1f4d44; font-weight:700; }
+  .farm-title span { background:#a8e0d2; padding:.15rem 1rem; border-radius:40px; font-size:1.5rem; }
+  .farm-hint { font-size:.95rem; color:#3f756b; }
+
+  .tank-block {
+    background:#f5fffc; border-radius:28px; padding:1rem 1.2rem;
+    border:2px dashed #86c2b4; margin-bottom:1rem;
+  }
+  .tank-block:last-child { margin-bottom:0; }
+  .tank-block-head {
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;
+    gap:.6rem; margin-bottom:.7rem;
+  }
+  .tank-block-title { font-size:1.25rem; font-weight:700; color:#1f4d44; display:flex; align-items:center; gap:.5rem; }
+  .tank-block-title .tank-type-badge {
+    background:#a8e0d2; color:#0f332d; border-radius:30px; padding:.15rem .8rem; font-size:.95rem;
+  }
+  .tank-facilities { font-size:.85rem; color:#3f756b; background:#e9fbf6; border-radius:20px; padding:.2rem .7rem; border:1px solid #b8e6db; }
+
+  .unlock-farm-box {
+    background:#fffdf8; border-radius:20px; padding:.7rem 1rem;
+    border:1px dashed #86c2b4; text-align:center; color:#2f5f56;
+    font-size:.95rem; line-height:1.7;
+  }
+  .unlock-farm-btn {
+    background:#86c2b4; border:none; border-radius:40px; padding:.5rem 1.2rem;
+    font-size:1rem; font-weight:700; color:#0f332d; cursor:pointer;
+    box-shadow:0 4px 0 #5d9184; border:2px solid #d6f3eb; margin-top:.5rem;
+    transition:all .06s linear;
+  }
+  .unlock-farm-btn:active { transform:translateY(4px); box-shadow:0 1px 0 #5d9184; }
+  .unlock-farm-btn:disabled { opacity:.55; cursor:not-allowed; transform:translateY(2px); }
+
+  .tank-area {
+    border-radius:24px; padding:0;
+    position:relative; overflow:hidden; height:220px;
+  }
+  .tank-area.tank-xiandaihua { background:#cfeae3; border:3px solid #86c2b4; }
+  .tank-area.tank-shengtai { background:#e8f3d8; border:3px solid #9cbf6b; }
+  .tank-area.tank-ganyang { background:#f3e6d0; border:3px solid #c9a878; }
+
+  .tank-water { position:absolute; left:0; right:0; bottom:0; height:58%;
+    background:linear-gradient(180deg, #bfe6dd, #8fd0c1);
+    border-radius:0 0 22px 22px; opacity:.75; }
+  .tank-shengtai .tank-water { background:linear-gradient(180deg, #d4ecc0, #a8d88a); }
+  .tank-ganyang .tank-water { display:none; }
+  .tank-ganyang .tank-sand {
+    position:absolute; left:0; right:0; bottom:0; height:46%;
+    background:linear-gradient(180deg, #e9d5b0, #d4b483);
+  }
+  .tank-deco { position:absolute; font-size:1.6rem; z-index:2; opacity:.85; }
+  .tank-deco.weed1 { left:12%; bottom:22%; }
+  .tank-deco.weed2 { left:28%; bottom:14%; }
+  .tank-deco.fish1 { left:40%; bottom:30%; animation:swim 6s ease-in-out infinite alternate; }
+  .tank-deco.fish2 { left:62%; bottom:20%; animation:swim 8s ease-in-out infinite alternate-reverse; }
+  .tank-deco.shrimp { left:50%; bottom:8%; animation:swim 10s ease-in-out infinite alternate; }
+  .tank-deco.rock { right:12%; bottom:10%; font-size:2.4rem; }
+  @keyframes swim { from { transform:translateX(0); } to { transform:translateX(28px); } }
+
+  .basking-dock {
+    position:absolute; right:14px; bottom:56%; width:110px; height:30px;
+    background:linear-gradient(180deg, #e9cfa5, #c9a878);
+    border-radius:10px 10px 4px 4px;
+    border:2px solid #a8875c; box-shadow:0 3px 0 #8f7048; z-index:3; display:none;
+  }
+  .basking-dock::after {
+    content:"晒台"; position:absolute; top:-20px; left:50%;
+    transform:translateX(-50%); font-size:.75rem; color:#7a5a3a;
+    background:#fffdf8; border-radius:10px; padding:0 6px; border:1px solid #d8c7a8;
+  }
+  .basking-dock.show { display:block; }
+  .tank-scene { position:absolute; inset:0; z-index:2; }
+  .turtle-el {
+    position:absolute; font-size:2.2rem; line-height:1;
+    transition:left 1.6s ease, bottom 1.6s ease, transform .4s ease;
+    filter:drop-shadow(2px 3px 3px rgba(0,0,0,.15)); z-index:4; cursor:default;
+  }
+  .turtle-el .turtle-name {
+    position:absolute; left:50%; top:-14px; transform:translateX(-50%);
+    font-size:.65rem; background:#fffdf8; color:#2f5f56;
+    border-radius:20px; padding:0 5px; border:1px solid #a8d8cd; white-space:nowrap;
+  }
+  .turtle-el .turtle-mood {
+    position:absolute; left:50%; top:24px; transform:translateX(-50%);
+    font-size:.65rem; border-radius:20px; padding:0 5px; white-space:nowrap; border:1px solid;
+  }
+  .turtle-el .turtle-mood.hungry { background:#ffe0e0; color:#a33; border-color:#e8a8a8; }
+  .turtle-el .turtle-mood.full { background:#e0f5e0; color:#2a7a2a; border-color:#a8d8a8; }
+  .turtle-el.eating { transform:scale(1.15); }
+  .turtle-el.on-dock { filter:drop-shadow(2px 3px 3px rgba(0,0,0,.2)) brightness(1.05); }
+  .food-pellets { position:absolute; inset:0; z-index:5; pointer-events:none; }
+  .pellet { position:absolute; font-size:1rem; line-height:1; animation:pelletDrop .5s ease; transition:opacity .5s, transform .5s; }
+  .pellet.eaten { opacity:0; transform:scale(.4); }
+  @keyframes pelletDrop { from { transform:translateY(-20px); opacity:0; } to { transform:translateY(0); opacity:1; } }
+  .farm-actions { display:flex; flex-wrap:wrap; gap:.6rem; margin-top:.7rem; align-items:center; }
+  .feed-btn, .dock-btn {
+    background:#ffd9a5; border:none; border-radius:40px; padding:.45rem 1rem;
+    font-size:.95rem; font-weight:700; color:#5a3d1e; cursor:pointer;
+    box-shadow:0 4px 0 #c99b5e; border:2px solid #fff0d6; transition:all .06s linear;
+  }
+  .feed-btn:active, .dock-btn:active { transform:translateY(4px); box-shadow:0 1px 0 #c99b5e; }
+  .feed-btn:disabled, .dock-btn:disabled { opacity:.55; cursor:not-allowed; transform:translateY(2px); }
+  .dock-btn { background:#d6e8ff; box-shadow:0 4px 0 #8fa8c9; color:#2a3d5a; border-color:#eef4ff; }
+  .farm-status { font-size:.85rem; color:#2f5f56; background:#fffdf8; border-radius:20px; padding:.3rem .7rem; border:1px solid #a8d8cd; }
+  .farm-earn { font-size:.85rem; color:#1e7a1e; background:#eefbea; border-radius:20px; padding:.3rem .7rem; border:1px solid #a8d8a8; }
+  .temp-badge { font-size:.85rem; font-weight:700; border-radius:20px; padding:.3rem .7rem; border:1px solid #e8c8a8; background:#fff5e9; color:#a35a1c; }
+  .temp-badge.heating { background:#ffe0e0; color:#b1421b; border-color:#e8a8a8; }
+
+  .footer-note { text-align:center; margin-top:1.5rem; color:#b28b63; font-size:1rem; }
+  .cart-items::-webkit-scrollbar { width:8px; }
+  .cart-items::-webkit-scrollbar-track { background:#e7d8c4; border-radius:10px; }
+  .cart-items::-webkit-scrollbar-thumb { background:#c8a27b; border-radius:10px; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="mode-bar">
+    <button class="mode-btn active" id="singleModeBtn">👤 单人模式</button>
+    <button class="mode-btn" id="multiModeBtn">👥 多人模式（3人）</button>
+  </div>
+  <div class="global-save-bar">
+    <button id="pickFolderBtn">📁 选择保存文件夹</button>
+    <button id="saveBtn" disabled>💾 保存全部玩家到文件</button>
+    <button id="loadBtn" disabled>📂 从文件读取全部玩家</button>
+    <span class="global-folder-status" id="folderStatus">未选择文件夹</span>
+  </div>
+  <div class="json-maker">
+    <div class="json-maker-head">
+      <div class="json-maker-title">📝 自制 JSON 存档（页面内直接编辑）</div>
+      <div class="json-maker-actions">
+        <button class="green" id="exportJsonBtn">⬇️ 导出当前存档到文本框</button>
+        <button id="fillTemplateBtn">🧩 重置为空白模板</button>
+        <button class="red" id="loadJsonBtn">✅ 从文本框加载存档</button>
+      </div>
+    </div>
+    <textarea id="jsonTextarea" spellcheck="false"></textarea>
+    <div class="json-status" id="jsonStatus"></div>
+  </div>
+</div>
+
+<div class="shops-wrap" id="shopsWrap"></div>
+
+<script>
+(function() {
+  const SAVE_FILENAME = 'phsmaaL.json';
+  const PLAYER_COUNT_SINGLE = 1;
+  const PLAYER_COUNT_MULTI = 3;
+
+  /* ============ 商品与龟种定义 ============ */
+  const PRODUCTS = [
+    { id:'latiao',         name:'辣条',        price:2.5,  emoji:'🌶️' },
+    { id:'shupian',        name:'薯片',        price:4.0,  emoji:'🥔' },
+    { id:'xiandaihua_dan', name:'现代化龟蛋',  price:15.0, emoji:'🥚' },
+    { id:'shengtai_dan',   name:'生态龟蛋',    price:18.0, emoji:'🥚' },
+    { id:'ludi_dan',       name:'陆龟蛋',      price:22.0, emoji:'🥚' },
+    { id:'guisiliao',      name:'龟饲料',      price:9.9,  emoji:'🐟' },
+    { id:'xiandaihua_gang',name:'现代化缸',    price:35.0, emoji:'🪣' },
+    { id:'shengtai_gang',  name:'生态缸',      price:42.0, emoji:'🌿' },
+    { id:'ganyang_gang',   name:'干养缸',      price:48.0, emoji:'🏜️' },
+    { id:'shaitai',        name:'晒台',        price:28.0, emoji:'🏝️' },
+  ];
+
+  const TURTLE_TYPES = {
+    baxi:    { kind:'巴西龟',      tank:'xiandaihua', bagId:'xiaogui_baxi' },
+    huangfu: { kind:'黄腹彩龟',    tank:'xiandaihua', bagId:'xiaogui_huangfu' },
+    caogui:  { kind:'草龟',        tank:'shengtai',   bagId:'xiaogui_caogui' },
+    sukada:  { kind:'苏卡达陆龟',  tank:'ganyang',    bagId:'xiaogui_sukada' },
+  };
+
+  const EGG_HATCH = {
+    xiandaihua_dan: ['baxi', 'huangfu'],
+    shengtai_dan:   ['caogui'],
+    ludi_dan:       ['sukada'],
+  };
+
+  const TANK_DEFS = {
+    xiandaihua: {
+      name:'现代化缸', emoji:'🪣', bagId:'xiandaihua_gang',
+      facilities:'加热棒 · 过滤器 · 自动喂食机 · 晒台 · 温度显示',
+      hasHeater:true, hasTemp:true, hasAutoFeeder:true, hasDock:true,
+      hasFish:false, hasSand:false, hasWater:true,
+    },
+    shengtai: {
+      name:'生态缸', emoji:'🌿', bagId:'shengtai_gang',
+      facilities:'鱼 · 虾 · 海草 · 土 · 自动喂食机',
+      hasHeater:false, hasTemp:false, hasAutoFeeder:true, hasDock:false,
+      hasFish:true, hasSand:false, hasWater:true,
+    },
+    ganyang: {
+      name:'干养缸', emoji:'🏜️', bagId:'ganyang_gang',
+      facilities:'可干烧加热棒 · 过滤器 · 自动喂食机 · 大石头',
+      hasHeater:true, hasTemp:true, hasAutoFeeder:true, hasDock:false,
+      hasFish:false, hasSand:true, hasWater:false,
+    },
+  };
+
+  function emptyTankState() {
+    return {
+      unlocked: false,
+      temp: 25,
+      heating: false,
+      turtles: [],
+      pellets: [],
+      pelletSeq: 0,
+      earned: 0,
+      dockPlaced: false,
+      autoFeederCooldown: 0,
+    };
+  }
+  function emptyPlayer() {
+    return {
+      cash: 210000,
+      stocks: [],
+      stockSeq: 0,
+      bag: {},
+      cart: {},
+      nests: [],
+      nestSeq: 0,
+      tanks: {
+        xiandaihua: emptyTankState(),
+        shengtai: emptyTankState(),
+        ganyang: emptyTankState(),
+      }
+    };
+  }
+  function buildBlankTemplate(modeKey) {
+    const count = modeKey === 'multi' ? PLAYER_COUNT_MULTI : PLAYER_COUNT_SINGLE;
+    return {
+      version: 3,
+      mode: modeKey,
+      playerCount: count,
+      players: Array.from({ length: count }, () => emptyPlayer()),
+      savedAt: 0
+    };
+  }
+
+  let dirHandle = null;
+  let mode = 'single';
+  const shops = [];
+
+  /* ================= 一个玩家的完整小卖部 ================= */
+  function createShop(container, playerIndex) {
+    const isMulti = playerIndex >= 0;
+    const label = isMulti ? `玩家 ${playerIndex + 1}` : '';
+
+    let cash = 210000;
+    let stocks = [], stockSeq = 0;
+    let bag = {}, cart = {};
+    let nests = [], nestSeq = 0;
+    let tanks = {
+      xiandaihua: emptyTankState(),
+      shengtai: emptyTankState(),
+      ganyang: emptyTankState(),
+    };
+    let toastTimer = null;
+
+    container.innerHTML = `
+      <div class="shop p${playerIndex + 1}">
+        <div class="shop-header">
+          <h1>🐢 ${isMulti ? label + '·' : ''}巴西龟小卖部 🐢</h1>
+          <p>辣条 · 薯片 · 龟蛋 · 龟饲料 · 三种养龟缸 · 晒台</p>
+        </div>
+        <div class="wallet-bar">
+          <span class="label">💰 总钱包：</span>
+          <span class="amount" data-role="cash">210000.00</span>
+          <span class="label">元</span>
+          <span class="hint">（股票、小卖部、养殖收益共用）</span>
+        </div>
+        <div class="stock-section">
+          <div class="stock-header"><div class="stock-title"><span>📈 股票投资</span></div></div>
+          <div class="toast-message" data-role="toast"></div>
+          <div class="stock-actions">
+            <button class="stock-btn" data-role="buildStock">🏗️ 建股票（21万元）</button>
+            <span style="align-self:center;color:#4a6b4a;font-size:.95rem;">建完后每秒自动 +3 元</span>
+          </div>
+          <div class="stock-list" data-role="stockList">
+            <div class="empty-stock">还没有股票，花 21 万元建一个吧～</div>
+          </div>
+        </div>
+        <div class="shop-divider">— 🛍️ 小卖部商品 —</div>
+        <div class="product-grid" data-role="productGrid"></div>
+        <div class="cart-section">
+          <div class="cart-header">
+            <div class="cart-title"><span>🛒 购物车</span></div>
+            <div class="total-price">总价：<span data-role="totalAmount">0.00</span> 元</div>
+          </div>
+          <div class="cart-items" data-role="cartItems">
+            <div class="empty-cart-message">🧺 购物车还是空的，快去买点东西吧~</div>
+          </div>
+          <div style="display:flex; justify-content:flex-end;">
+            <button class="clear-cart-btn" data-role="clearCart">🗑️ 清空购物车</button>
+          </div>
+        </div>
+        <div class="bag-section">
+          <div class="bag-header">
+            <div class="bag-title"><span>🎒 背包</span></div>
+            <div class="nest-hint">买到的东西都会进这里</div>
+          </div>
+          <div class="bag-grid" data-role="bagGrid">
+            <div class="empty-bag">🎒 背包空空的，先去买点东西吧～</div>
+          </div>
+        </div>
+        <div class="nest-section">
+          <div class="nest-header">
+            <div class="nest-title"><span>🥚 孵蛋窝</span></div>
+            <div class="nest-hint">放蛋进去 1 分钟：现代化蛋→巴西龟/黄腹彩龟，生态蛋→草龟，陆龟蛋→苏卡达陆龟</div>
+          </div>
+          <div class="nest-list" data-role="nestList">
+            <div class="empty-nest">🥚 孵蛋窝里还没有蛋，从背包放一个蛋进来吧～</div>
+          </div>
+        </div>
+        <div class="farm-section">
+          <div class="farm-header">
+            <div class="farm-title"><span>🐢 养殖模块（三种缸）</span></div>
+            <div class="farm-hint">不混养：现代化缸养巴西/黄腹，生态缸养草龟，干养缸养苏卡达陆龟</div>
+          </div>
+          <div data-role="tankBlocks"></div>
+        </div>
+        <div class="footer-note">🐢 北师大版·二年级综合实践 · 小小收银员</div>
+      </div>
+    `;
+
+    const $ = sel => container.querySelector(sel);
+    const el = role => $(`[data-role="${role}"]`);
+
+    const cashAmountEl = el('cash');
+    const toastEl = el('toast');
+    const stockListEl = el('stockList');
+    const buildStockBtn = el('buildStock');
+    const cartItemsContainer = el('cartItems');
+    const totalAmountSpan = el('totalAmount');
+    const clearCartBtn = el('clearCart');
+    const bagGridEl = el('bagGrid');
+    const nestListEl = el('nestList');
+    const tankBlocksEl = el('tankBlocks');
+
+    const productGridEl = el('productGrid');
+    productGridEl.innerHTML = PRODUCTS.map(p => `
+      <div class="product-card" data-id="${p.id}">
+        <div class="product-emoji">${p.emoji}</div>
+        <div class="product-name">${p.name}</div>
+        <div class="product-price">¥${p.price}</div>
+        <button class="buy-btn" data-id="${p.id}">买它！</button>
+      </div>`).join('');
+
+    function showToast(msg, good = true) {
+      if (toastTimer) clearTimeout(toastTimer);
+      toastEl.textContent = msg;
+      toastEl.style.display = 'block';
+      toastEl.style.background = good ? '#a5d6a5' : '#f8bbbb';
+      toastEl.style.color = good ? '#1e4a1e' : '#8b2c2c';
+      toastEl.style.borderColor = good ? '#6b9e6b' : '#d98c8c';
+      toastTimer = setTimeout(() => { toastEl.style.display = 'none'; }, 2600);
+    }
+    function renderCash() { cashAmountEl.textContent = cash.toFixed(2); }
+
+    /* ---- 股票 ---- */
+    const STOCK_COST = 210000, EARN_PER_SEC = 3;
+    function renderStocks() {
+      if (stocks.length === 0) {
+        stockListEl.innerHTML = '<div class="empty-stock">还没有股票，花 21 万元建一个吧～</div>';
+        return;
+      }
+      stockListEl.innerHTML = stocks.map(s => `
+        <div class="stock-card">
+          <div class="stock-info"><span class="stock-badge">${s.type}</span><span>${s.name}</span></div>
+          <div class="stock-info">
+            <span class="stock-earn">+${EARN_PER_SEC} 元/秒</span>
+            <button class="stock-btn danger" data-sell="${s.id}" style="padding:.35rem .9rem;font-size:.95rem;">卖出</button>
+          </div>
+        </div>`).join('');
+    }
+    buildStockBtn.addEventListener('click', () => {
+      if (cash < STOCK_COST) { showToast('❌ 总钱包不够 21 万元，建不了股票！', false); return; }
+      const type = confirm('选「公司」点确定；选「银行」点取消。') ? '公司' : '银行';
+      const name = type + '股票 #' + (++stockSeq);
+      cash -= STOCK_COST;
+      stocks.push({ id: stockSeq, name, type });
+      renderCash(); renderStocks();
+      showToast(`✅ 成功创建「${name}」，每秒 +${EARN_PER_SEC} 元！`);
+    });
+    stockListEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-sell]');
+      if (!btn) return;
+      const id = Number(btn.dataset.sell);
+      const idx = stocks.findIndex(s => s.id === id);
+      if (idx === -1) return;
+      if (!confirm(`确定卖出「${stocks[idx].name}」？`)) return;
+      stocks.splice(idx, 1);
+      renderStocks();
+      showToast('💸 已卖出股票', true);
+    });
+
+    /* ---- 背包 ---- */
+    function addToBag(id, name, emoji, n = 1) {
+      if (bag[id]) bag[id].count += n;
+      else bag[id] = { id, name, emoji, count: n };
+      renderBag();
+    }
+    function takeFromBag(id, n = 1) {
+      if (!bag[id] || bag[id].count < n) return false;
+      bag[id].count -= n;
+      if (bag[id].count <= 0) delete bag[id];
+      renderBag();
+      return true;
+    }
+    function bagCount(id) { return bag[id] ? bag[id].count : 0; }
+    function hasFeedUnlocked() { return bagCount('guisiliao') > 0; }
+
+    function renderBag() {
+      const ids = Object.keys(bag);
+      if (ids.length === 0) {
+        bagGridEl.innerHTML = '<div class="empty-bag">🎒 背包空空的，先去买点东西吧～</div>';
+        renderAllTankBlocks();
+        return;
+      }
+      bagGridEl.innerHTML = ids.map(id => {
+        const it = bag[id];
+        let useBtn = '';
+        if (EGG_HATCH[id]) useBtn = `<button class="bag-use-btn" data-use-egg="${id}">放进孵蛋窝</button>`;
+        for (const tk in TURTLE_TYPES) {
+          if (TURTLE_TYPES[tk].bagId === id) {
+            const tankKey = TURTLE_TYPES[tk].tank;
+            useBtn = `<button class="bag-use-btn" data-put-turtle="${tk}" data-tank="${tankKey}">放进${TANK_DEFS[tankKey].name}</button>`;
+          }
+        }
+        const countHtml = id === 'guisiliao'
+          ? `<span class="bag-count">已买 · 无限用</span>`
+          : `<span class="bag-count">x ${it.count}</span>`;
+        return `<div class="bag-item">
+          <span class="bag-emoji">${it.emoji}</span>
+          <span>${it.name}</span>${countHtml}${useBtn}
+        </div>`;
+      }).join('');
+      renderAllTankBlocks();
+    }
+
+    /* ---- 购物车 ---- */
+    function calculateTotal() {
+      let t = 0; for (const id in cart) t += cart[id].price * cart[id].quantity; return t;
+    }
+    function updateCartUI() {
+      totalAmountSpan.textContent = calculateTotal().toFixed(2);
+      const ids = Object.keys(cart);
+      if (ids.length === 0) {
+        cartItemsContainer.innerHTML = '<div class="empty-cart-message">🧺 购物车还是空的，快去买点东西吧~</div>';
+        return;
+      }
+      cartItemsContainer.innerHTML = ids.map(id => {
+        const item = cart[id];
+        const card = productGridEl.querySelector(`.product-card[data-id="${id}"]`);
+        const emoji = card ? card.querySelector('.product-emoji').textContent.trim() : '🛒';
+        return `<div class="cart-item" data-cart-id="${id}">
+          <span class="cart-item-emoji">${emoji}</span>
+          <span class="cart-item-name">${item.name}</span>
+          <span class="cart-item-qty">x ${item.quantity}</span>
+          <span class="cart-item-subtotal">¥${(item.price * item.quantity).toFixed(2)}</span>
+          <button class="cart-buy-btn" data-cart-buy="${id}">买！</button>
+        </div>`;
+      }).join('');
+    }
+    function buyProduct(id, name, price, emoji) {
+      if (cash < price) { showToast('💸 总钱包的钱不够买这个啦！', false); return; }
+      cash -= price;
+      renderCash();
+      addToBag(id, name, emoji, 1);
+      if (cart[id]) cart[id].quantity += 1;
+      else cart[id] = { id, name, price, quantity: 1 };
+      updateCartUI();
+      showToast(`✅ 买了「${name}」，花了 ${price.toFixed(2)} 元，已放进背包`, true);
+    }
+    productGridEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('.buy-btn');
+      if (!btn) return;
+      const card = btn.closest('.product-card');
+      const name = card.querySelector('.product-name').textContent.trim();
+      const emoji = card.querySelector('.product-emoji').textContent.trim();
+      const price = parseFloat(card.querySelector('.product-price').textContent.match(/[\d.]+/)[0]);
+      buyProduct(btn.dataset.id, name, price, emoji);
+    });
+    cartItemsContainer.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-cart-buy]');
+      if (!btn) return;
+      const id = btn.dataset.cartBuy;
+      const item = cart[id];
+      if (!item) return;
+      if (cash < item.price) { showToast('💸 总钱包的钱不够再买一件啦！', false); return; }
+      cash -= item.price;
+      renderCash();
+      item.quantity += 1;
+      const card = productGridEl.querySelector(`.product-card[data-id="${id}"]`);
+      const emoji = card ? card.querySelector('.product-emoji').textContent.trim() : '🛒';
+      addToBag(id, item.name, emoji, 1);
+      updateCartUI();
+      showToast(`✅ 又买了「${item.name}」，花了 ${item.price.toFixed(2)} 元，已放进背包`, true);
+    });
+    clearCartBtn.addEventListener('click', () => {
+      for (const k in cart) delete cart[k];
+      updateCartUI();
+    });
+
+    /* ---- 孵蛋窝 ---- */
+    const HATCH_MS = 1 * 60 * 1000;
+    function fmtLeft(ms) {
+      if (ms <= 0) return '已孵出';
+      const sec = Math.ceil(ms / 1000);
+      return `${Math.floor(sec / 60)} 分 ${(sec % 60).toString().padStart(2, '0')} 秒`;
+    }
+    function renderNests() {
+      if (nests.length === 0) {
+        nestListEl.innerHTML = '<div class="empty-nest">🥚 孵蛋窝里还没有蛋，从背包放一个蛋进来吧～</div>';
+        return;
+      }
+      const now = Date.now();
+      nestListEl.innerHTML = nests.map(n => {
+        const left = n.startAt + HATCH_MS - now;
+        const done = left <= 0;
+        const label = done ? (n.hatchedKind ? `孵出 ${TURTLE_TYPES[n.hatchedKind].kind}！` : '孵出一只小龟！') : '龟蛋孵化中…';
+        const emoji = done ? '🐢' : '🥚';
+        return `<div class="nest-card">
+          <div><span class="turtle-badge">${emoji}</span><span>${label}</span></div>
+          <div class="nest-status ${done ? 'done' : ''}">${done ? '🐢 已孵出' : '⏳ 还剩 ' + fmtLeft(left)}</div>
+          ${done ? `<button class="nest-btn" data-collect="${n.id}">收下小龟</button>` : ''}
+        </div>`;
+      }).join('');
+    }
+    function putEggToNest(eggId) {
+      if (!EGG_HATCH[eggId]) return;
+      if (bagCount(eggId) <= 0) { showToast('🥚 背包里没有这种蛋啦，先去买一个吧！', false); return; }
+      takeFromBag(eggId, 1);
+      nests.push({ id: ++nestSeq, eggId, startAt: Date.now(), notified: false, hatchedKind: null });
+      renderNests();
+      showToast('🥚 龟蛋已放进孵蛋窝，1 分钟后孵出小龟！', true);
+    }
+    function rollHatchKind(eggId) {
+      const list = EGG_HATCH[eggId];
+      return list[Math.floor(Math.random() * list.length)];
+    }
+    bagGridEl.addEventListener('click', (e) => {
+      const eggBtn = e.target.closest('[data-use-egg]');
+      if (eggBtn) { putEggToNest(eggBtn.dataset.useEgg); return; }
+      const turtleBtn = e.target.closest('[data-put-turtle]');
+      if (turtleBtn) { putTurtleToTank(turtleBtn.dataset.putTurtle, turtleBtn.dataset.tank); return; }
+    });
+    nestListEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-collect]');
+      if (!btn) return;
+      const id = Number(btn.dataset.collect);
+      const idx = nests.findIndex(n => n.id === id);
+      if (idx === -1) return;
+      const n = nests[idx];
+      if (Date.now() < n.startAt + HATCH_MS) return;
+      const kindKey = n.hatchedKind || rollHatchKind(n.eggId);
+      nests.splice(idx, 1);
+      const def = TURTLE_TYPES[kindKey];
+      addToBag(def.bagId, def.kind + '（小龟）', '🐢', 1);
+      renderNests();
+      showToast(`🐢 收下一只「${def.kind}」，已放进背包！`, true);
+    });
+
+    /* ================= 三个缸的渲染与逻辑 ================= */
+    const HUNGER_DROP = 0.8;
+    const TEMP_MIN = 20, TEMP_MAX = 30;
+    const AUTO_FEED_THRESHOLD = 30;
+    const AUTO_FEED_AMOUNT = 30;
+    const AUTO_FEED_COOLDOWN = 5;
+
+    function canUnlockTank(tankKey) {
+      const def = TANK_DEFS[tankKey];
+      if (bagCount(def.bagId) < 1) return false;
+      for (const k in TURTLE_TYPES) {
+        if (TURTLE_TYPES[k].tank === tankKey && bagCount(TURTLE_TYPES[k].bagId) > 0) return true;
+      }
+      return false;
+    }
+    function turtleCountInBagForTank(tankKey) {
+      let n = 0;
+      for (const k in TURTLE_TYPES) {
+        if (TURTLE_TYPES[k].tank === tankKey) n += bagCount(TURTLE_TYPES[k].bagId);
+      }
+      return n;
+    }
+
+    function renderAllTankBlocks() {
+      tankBlocksEl.innerHTML = Object.keys(TANK_DEFS).map(tankKey => {
+        const def = TANK_DEFS[tankKey];
+        const st = tanks[tankKey];
+        if (!st.unlocked) {
+          const can = canUnlockTank(tankKey);
+          return `<div class="tank-block" data-tank-block="${tankKey}">
+            <div class="tank-block-head">
+              <div class="tank-block-title">${def.emoji} ${def.name} <span class="tank-type-badge">未解锁</span></div>
+              <div class="tank-facilities">${def.facilities}</div>
+            </div>
+            <div class="unlock-farm-box">
+              解锁需要 <b>1 个${def.name}</b> 和 <b>1 只对应龟</b>。<br>
+              当前背包：${def.name} ×${bagCount(def.bagId)}，对应乌龟 ×${turtleCountInBagForTank(tankKey)}
+              <br>
+              <button class="unlock-farm-btn" data-unlock-tank="${tankKey}" ${can ? '' : 'disabled'}>🔓 解锁${def.name}</button>
+            </div>
+          </div>`;
+        }
+        const tempHtml = def.hasTemp
+          ? `<span class="temp-badge ${st.heating ? 'heating' : ''}" data-temp-badge="${tankKey}">🌡️ ${st.temp.toFixed(1)}℃ ${st.heating ? '加热中' : (st.temp > TEMP_MAX ? '已停止加热' : '恒温')}</span>`
+          : '';
+        const decoHtml = def.hasFish
+          ? `<span class="tank-deco weed1">🌿</span><span class="tank-deco weed2">🌱</span>
+             <span class="tank-deco fish1">🐟</span><span class="tank-deco fish2">🐠</span>
+             <span class="tank-deco shrimp">🦐</span>`
+          : (def.hasSand ? `<span class="tank-deco rock">🪨</span><span class="tank-deco rock" style="right:34%;bottom:6%;font-size:1.6rem;">🪨</span>` : '');
+        // 干养缸：只渲染沙土，不渲染水层
+        const groundHtml = def.hasWater
+          ? '<div class="tank-water"></div>'
+          : '<div class="tank-sand"></div>';
+        return `<div class="tank-block" data-tank-block="${tankKey}">
+          <div class="tank-block-head">
+            <div class="tank-block-title">${def.emoji} ${def.name} <span class="tank-type-badge">已解锁</span></div>
+            <div class="tank-facilities">${def.facilities}</div>
+          </div>
+          <div class="tank-area tank-${tankKey}" data-tank-area="${tankKey}">
+            ${groundHtml}
+            ${decoHtml}
+            <div class="basking-dock ${st.dockPlaced ? 'show' : ''}" data-basking-dock="${tankKey}"></div>
+            <div class="tank-scene" data-tank-scene="${tankKey}"></div>
+            <div class="food-pellets" data-tank-pellets="${tankKey}"></div>
+          </div>
+          <div class="farm-actions">
+            <button class="feed-btn" data-feed="${tankKey}">🍚 手动喂食</button>
+            ${def.hasDock ? `<button class="dock-btn" data-dock="${tankKey}">${st.dockPlaced ? '🏝️ 收晒台' : '🏝️ 放晒台'}</button>` : ''}
+            <span class="farm-status" data-tank-status="${tankKey}"></span>
+            <span class="farm-earn" data-tank-earn="${tankKey}">养殖收益：${st.earned.toFixed(2)} 元</span>
+            ${tempHtml}
+          </div>
+        </div>`;
+      }).join('');
+
+      Object.keys(TANK_DEFS).forEach(tankKey => {
+        const st = tanks[tankKey];
+        if (!st.unlocked) return;
+        st.turtles.forEach(t => createTurtleEl(tankKey, t));
+        st.pellets.forEach(p => createPelletEl(tankKey, p));
+        updateTankStatus(tankKey);
+      });
+    }
+
+    function getTankScene(tankKey) { return tankBlocksEl.querySelector(`[data-tank-scene="${tankKey}"]`); }
+    function getTankPellets(tankKey) { return tankBlocksEl.querySelector(`[data-tank-pellets="${tankKey}"]`); }
+    function getBaskingDock(tankKey) { return tankBlocksEl.querySelector(`[data-basking-dock="${tankKey}"]`); }
+    function getTempBadge(tankKey) { return tankBlocksEl.querySelector(`[data-temp-badge="${tankKey}"]`); }
+
+    // 初始位置：干养缸贴底，水缸在浅水区
+    function randomTankPos(tankKey) {
+      if (tankKey === 'ganyang') {
+        return { x: 8 + Math.random() * 70, y: 4 + Math.random() * 8 };
+      }
+      return { x: 8 + Math.random() * 70, y: 10 + Math.random() * 34 };
+    }
+
+    function createTurtleEl(tankKey, t) {
+      const scene = getTankScene(tankKey);
+      if (!scene) return;
+      const div = document.createElement('div');
+      div.className = 'turtle-el';
+      div.innerHTML = `🐢<span class="turtle-name">${t.kind}</span><span class="turtle-mood"></span>`;
+      scene.appendChild(div);
+      t.el = div;
+      placeTurtleEl(t);
+    }
+    function placeTurtleEl(t) {
+      if (!t.el) return;
+      t.el.style.left = t.x + '%';
+      t.el.style.bottom = t.y + '%';
+      t.el.classList.toggle('on-dock', !!t.onDock);
+      const moodEl = t.el.querySelector('.turtle-mood');
+      if (moodEl) {
+        if (t.fullness >= 80) { moodEl.textContent = '饱了'; moodEl.className = 'turtle-mood full'; }
+        else if (t.fullness <= 20) { moodEl.textContent = '饿了'; moodEl.className = 'turtle-mood hungry'; }
+        else { moodEl.textContent = ''; moodEl.className = 'turtle-mood'; }
+      }
+    }
+
+    // 关键：干养缸贴底走动，水缸可沉浮
+    function moveTurtle(tankKey, t) {
+      if (t.onDock) return;
+      const st = tanks[tankKey];
+      const def = TANK_DEFS[tankKey];
+      const isDry = !def.hasWater;
+
+      if (st.pellets.length > 0 && t.fullness < 95) {
+        let best = null, bestD = Infinity;
+        st.pellets.forEach(p => {
+          const d = Math.hypot(p.x - t.x, p.y - t.y);
+          if (d < bestD) { bestD = d; best = p; }
+        });
+        if (best) {
+          t.x += (best.x - t.x) * 0.55 + (Math.random() - 0.5) * 4;
+          if (isDry) {
+            t.y += (best.y - t.y) * 0.2 + (Math.random() - 0.5) * 2;
+          } else {
+            t.y += (best.y - t.y) * 0.55 + (Math.random() - 0.5) * 4;
+          }
+        }
+      } else {
+        t.x += (Math.random() - 0.5) * 14;
+        if (isDry) {
+          // 干养缸：只在底部小幅横向走动
+          t.y += (Math.random() - 0.5) * 2;
+        } else {
+          // 水缸：上下沉浮
+          t.y += (Math.random() - 0.5) * 10 + Math.sin(Date.now() / 1200 + t.id) * 1.5;
+        }
+      }
+      t.x = Math.max(2, Math.min(80, t.x));
+      if (isDry) {
+        t.y = Math.max(3, Math.min(11, t.y));   // 干养缸锁在缸底
+      } else {
+        t.y = Math.max(6, Math.min(46, t.y));   // 水缸浅水区沉浮
+      }
+      placeTurtleEl(t);
+    }
+
+    function createPelletEl(tankKey, p) {
+      const pelletsEl = getTankPellets(tankKey);
+      if (!pelletsEl) return;
+      const s = document.createElement('span');
+      s.className = 'pellet';
+      s.textContent = '🟤';
+      s.style.left = p.x + '%';
+      s.style.bottom = p.y + '%';
+      s.dataset.pellet = p.id;
+      pelletsEl.appendChild(s);
+      p.el = s;
+    }
+    function spawnPellets(tankKey, n) {
+      const st = tanks[tankKey];
+      for (let i = 0; i < n; i++) {
+        const p = { id: ++st.pelletSeq, x: 8 + Math.random() * 70, y: 6 + Math.random() * 40 };
+        st.pellets.push(p);
+        createPelletEl(tankKey, p);
+      }
+    }
+
+    function updateTankStatus(tankKey) {
+      const def = TANK_DEFS[tankKey];
+      const st = tanks[tankKey];
+      const statusEl = tankBlocksEl.querySelector(`[data-tank-status="${tankKey}"]`);
+      const earnEl = tankBlocksEl.querySelector(`[data-tank-earn="${tankKey}"]`);
+      if (statusEl) {
+        const grainText = hasFeedUnlocked() ? '已买 · 无限用' : '未购买';
+        statusEl.textContent = `龟粮：${grainText} · 缸里龟：${st.turtles.length} 只 · 缸里龟粮：${st.pellets.length} 粒`;
+      }
+      if (earnEl) earnEl.textContent = `养殖收益：${st.earned.toFixed(2)} 元`;
+      const tempBadge = getTempBadge(tankKey);
+      if (tempBadge && def.hasTemp) {
+        tempBadge.textContent = `🌡️ ${st.temp.toFixed(1)}℃ ${st.heating ? '加热中' : (st.temp > TEMP_MAX ? '已停止加热' : '恒温')}`;
+        tempBadge.classList.toggle('heating', st.heating);
+      }
+      const feedBtn = tankBlocksEl.querySelector(`[data-feed="${tankKey}"]`);
+      if (feedBtn) feedBtn.disabled = !hasFeedUnlocked() || st.turtles.length === 0;
+      const dockBtn = tankBlocksEl.querySelector(`[data-dock="${tankKey}"]`);
+      if (dockBtn) dockBtn.disabled = st.turtles.length === 0;
+    }
+
+    function unlockTank(tankKey) {
+      const def = TANK_DEFS[tankKey];
+      const st = tanks[tankKey];
+      if (st.unlocked) return;
+      if (bagCount(def.bagId) < 1) { showToast(`需要 1 个${def.name}才能解锁！`, false); return; }
+      let kindKey = null;
+      for (const k in TURTLE_TYPES) {
+        if (TURTLE_TYPES[k].tank === tankKey && bagCount(TURTLE_TYPES[k].bagId) > 0) { kindKey = k; break; }
+      }
+      if (!kindKey) { showToast(`需要 1 只对应乌龟才能解锁${def.name}！`, false); return; }
+      takeFromBag(def.bagId, 1);
+      takeFromBag(TURTLE_TYPES[kindKey].bagId, 1);
+      st.unlocked = true;
+      const pos = randomTankPos(tankKey);
+      st.turtles.push({
+        id: Date.now() + Math.random(), kind: TURTLE_TYPES[kindKey].kind,
+        x: pos.x, y: pos.y, fullness: 60, onDock: false, eaten: 0, el: null
+      });
+      renderAllTankBlocks();
+      showToast(`🎉 ${def.name}解锁成功！「${TURTLE_TYPES[kindKey].kind}」住进去了～`, true);
+    }
+
+    function putTurtleToTank(kindKey, tankKey) {
+      const def = TANK_DEFS[tankKey];
+      const st = tanks[tankKey];
+      const tdef = TURTLE_TYPES[kindKey];
+      if (!st.unlocked) { showToast(`先解锁${def.name}才能放乌龟！`, false); return; }
+      if (tdef.tank !== tankKey) { showToast(`不混养：${tdef.kind}只能放进${TANK_DEFS[tdef.tank].name}！`, false); return; }
+      if (bagCount(tdef.bagId) <= 0) { showToast('背包里没有这种乌龟了！', false); return; }
+      takeFromBag(tdef.bagId, 1);
+      const pos = randomTankPos(tankKey);
+      const t = { id: Date.now() + Math.random(), kind: tdef.kind, x: pos.x, y: pos.y, fullness: 60, onDock: false, eaten: 0, el: null };
+      st.turtles.push(t);
+      createTurtleEl(tankKey, t);
+      updateTankStatus(tankKey);
+      showToast(`🐢 「${tdef.kind}」放进${def.name}啦，现在共 ${st.turtles.length} 只～`, true);
+    }
+
+    tankBlocksEl.addEventListener('click', (e) => {
+      const unlockBtn = e.target.closest('[data-unlock-tank]');
+      if (unlockBtn) { unlockTank(unlockBtn.dataset.unlockTank); return; }
+      const feedBtn = e.target.closest('[data-feed]');
+      if (feedBtn) {
+        const tankKey = feedBtn.dataset.feed;
+        const st = tanks[tankKey];
+        if (!hasFeedUnlocked()) { showToast('🐟 还没买龟粮，先去买一份龟饲料！', false); return; }
+        if (st.turtles.length === 0) { showToast('缸里还没有乌龟呢～', false); return; }
+        const n = Math.floor(Math.random() * 5) + 1;
+        spawnPellets(tankKey, n);
+        updateTankStatus(tankKey);
+        showToast(`🍚 ${TANK_DEFS[tankKey].name}撒下 ${n} 粒龟粮！`, true);
+        return;
+      }
+      const dockBtn = e.target.closest('[data-dock]');
+      if (dockBtn) {
+        const tankKey = dockBtn.dataset.dock;
+        const st = tanks[tankKey];
+        st.dockPlaced = !st.dockPlaced;
+        const dockEl = getBaskingDock(tankKey);
+        if (dockEl) dockEl.classList.toggle('show', st.dockPlaced);
+        dockBtn.textContent = st.dockPlaced ? '🏝️ 收晒台' : '🏝️ 放晒台';
+        if (!st.dockPlaced) {
+          st.turtles.forEach(t => {
+            if (t.onDock) { t.onDock = false; t.y = 20 + Math.random() * 20; placeTurtleEl(t); }
+          });
+        } else {
+          showToast(`🏝️ ${TANK_DEFS[tankKey].name}晒台放好了～`, true);
+        }
+        return;
+      }
+    });
+
+    function updateHeater(tankKey) {
+      const def = TANK_DEFS[tankKey];
+      const st = tanks[tankKey];
+      if (!def.hasHeater) return;
+      if (st.temp > TEMP_MAX) { st.heating = false; }
+      else if (st.temp < TEMP_MIN) { st.heating = true; }
+      if (st.heating) st.temp = Math.min(TEMP_MAX, st.temp + 0.6);
+      else st.temp = Math.max(TEMP_MIN - 2, st.temp - 0.4);
+    }
+    function autoFeed(tankKey) {
+      const def = TANK_DEFS[tankKey];
+      const st = tanks[tankKey];
+      if (!def.hasAutoFeeder) return;
+      if (st.turtles.length === 0) return;
+      if (!hasFeedUnlocked()) return;
+      if (st.autoFeederCooldown > 0) { st.autoFeederCooldown--; return; }
+      const anyHungry = st.turtles.some(t => t.fullness < AUTO_FEED_THRESHOLD);
+      if (anyHungry) {
+        spawnPellets(tankKey, AUTO_FEED_AMOUNT);
+        st.autoFeederCooldown = AUTO_FEED_COOLDOWN;
+        showToast(`🤖 ${def.name}自动喂食机：有龟饿了，撒下 ${AUTO_FEED_AMOUNT} 粒龟粮！`, true);
+      }
+    }
+
+    function farmLoop() {
+      Object.keys(TANK_DEFS).forEach(tankKey => {
+        const def = TANK_DEFS[tankKey];
+        const st = tanks[tankKey];
+        if (!st.unlocked) return;
+
+        updateHeater(tankKey);
+
+        st.turtles.forEach(t => {
+          if (t.onDock) {
+            if (Math.random() < 0.25) {
+              t.onDock = false;
+              t.x = 10 + Math.random() * 60;
+              t.y = def.hasWater ? (10 + Math.random() * 30) : (4 + Math.random() * 6);
+              placeTurtleEl(t);
+            }
+            return;
+          }
+          if (def.hasDock && st.dockPlaced && t.fullness > 15 && Math.random() < 0.15) {
+            t.onDock = true;
+            t.x = 72 + Math.random() * 8;
+            t.y = 58 + Math.random() * 6;
+            placeTurtleEl(t);
+            return;
+          }
+          moveTurtle(tankKey, t);
+        });
+
+        if (st.pellets.length > 0) {
+          st.turtles.forEach(t => {
+            if (t.fullness >= 95) return;
+            if (Math.random() < 0.35) {
+              let best = null, bestD = Infinity, bestIdx = -1;
+              st.pellets.forEach((p, i) => {
+                const d = Math.hypot(p.x - t.x, p.y - t.y);
+                if (d < bestD) { bestD = d; best = p; bestIdx = i; }
+              });
+              if (best && bestD < 30) {
+                st.pellets.splice(bestIdx, 1);
+                if (best.el) { best.el.classList.add('eaten'); setTimeout(() => best.el.remove(), 500); }
+                t.eaten = (t.eaten || 0) + 1;
+                t.fullness = Math.min(100, t.fullness + 10);
+                if (t.el) { t.el.classList.add('eating'); setTimeout(() => t.el.classList.remove('eating'), 350); }
+              }
+            }
+          });
+        }
+
+        autoFeed(tankKey);
+
+        st.turtles.forEach(t => {
+          t.fullness = Math.max(0, t.fullness - HUNGER_DROP);
+          if (t.fullness > 50) {
+            const gain = 0.03 + (t.fullness / 100) * 0.25;
+            st.earned += gain;
+            cash += gain;
+          }
+          placeTurtleEl(t);
+        });
+        updateTankStatus(tankKey);
+      });
+      renderCash();
+    }
+
+    function collectSave() {
+      const tanksData = {};
+      Object.keys(tanks).forEach(tankKey => {
+        const st = tanks[tankKey];
+        tanksData[tankKey] = {
+          unlocked: st.unlocked,
+          temp: st.temp,
+          heating: st.heating,
+          turtles: st.turtles.map(t => ({
+            id: t.id, kind: t.kind, x: t.x, y: t.y,
+            fullness: t.fullness, onDock: !!t.onDock, eaten: t.eaten || 0
+          })),
+          pellets: st.pellets.map(p => ({ id: p.id, x: p.x, y: p.y })),
+          pelletSeq: st.pelletSeq,
+          earned: st.earned,
+          dockPlaced: st.dockPlaced,
+          autoFeederCooldown: st.autoFeederCooldown,
+        };
+      });
+      return {
+        cash, stocks, stockSeq, bag, cart, nests, nestSeq,
+        tanks: tanksData
+      };
+    }
+    function applySave(data) {
+      if (!data || typeof data !== 'object') return;
+      cash = typeof data.cash === 'number' ? data.cash : 210000;
+      stocks = Array.isArray(data.stocks) ? data.stocks : [];
+      stockSeq = data.stockSeq || 0;
+      bag = data.bag && typeof data.bag === 'object' ? data.bag : {};
+      cart = data.cart && typeof data.cart === 'object' ? data.cart : {};
+      nests = Array.isArray(data.nests) ? data.nests : [];
+      nestSeq = data.nestSeq || 0;
+
+      tanks = {};
+      Object.keys(TANK_DEFS).forEach(tankKey => {
+        const src = (data.tanks && data.tanks[tankKey]) || {};
+        tanks[tankKey] = {
+          unlocked: !!src.unlocked,
+          temp: typeof src.temp === 'number' ? src.temp : 25,
+          heating: !!src.heating,
+          turtles: (src.turtles || []).map(t => ({
+            id: t.id, kind: t.kind, x: t.x, y: t.y,
+            fullness: t.fullness, onDock: !!t.onDock, eaten: t.eaten || 0, el: null
+          })),
+          pellets: (src.pellets || []).map(p => ({ id: p.id, x: p.x, y: p.y, el: null })),
+          pelletSeq: src.pelletSeq || 0,
+          earned: src.earned || 0,
+          dockPlaced: !!src.dockPlaced,
+          autoFeederCooldown: src.autoFeederCooldown || 0,
+        };
+      });
+
+      renderCash(); renderStocks(); updateCartUI(); renderBag(); renderNests();
+      renderAllTankBlocks();
+    }
+
+    const stockTimer = setInterval(() => {
+      if (stocks.length === 0) return;
+      cash += stocks.length * EARN_PER_SEC;
+      renderCash();
+    }, 1000);
+    const nestTimer = setInterval(() => {
+      if (nests.length === 0) return;
+      const now = Date.now();
+      nests.forEach(n => {
+        if (!n.notified && now >= n.startAt + HATCH_MS) {
+          n.notified = true;
+          n.hatchedKind = rollHatchKind(n.eggId);
+          showToast(`🐢 孵蛋窝里孵出一只「${TURTLE_TYPES[n.hatchedKind].kind}」！`, true);
+        }
+      });
+      renderNests();
+    }, 1000);
+    const farmTimer = setInterval(farmLoop, 1200);
+
+    function destroy() {
+      clearInterval(stockTimer);
+      clearInterval(nestTimer);
+      clearInterval(farmTimer);
+      if (toastTimer) clearTimeout(toastTimer);
+    }
+
+    renderCash(); renderStocks(); updateCartUI(); renderBag();
+    renderNests(); renderAllTankBlocks();
+
+    return { collectSave, applySave, destroy };
+  }
+
+  const shopsWrap = document.getElementById('shopsWrap');
+  const singleModeBtn = document.getElementById('singleModeBtn');
+  const multiModeBtn = document.getElementById('multiModeBtn');
+
+  function clearShops() {
+    shops.forEach(s => s.destroy());
+    shops.length = 0;
+    shopsWrap.innerHTML = '';
+  }
+  function buildShops(count) {
+    clearShops();
+    shopsWrap.classList.toggle('multi', count > 1);
+    for (let i = 0; i < count; i++) {
+      const host = document.createElement('div');
+      host.style.width = '100%';
+      if (count > 1) host.style.flex = '1 1 300px';
+      shopsWrap.appendChild(host);
+      shops.push(createShop(host, count > 1 ? i : -1));
+    }
+  }
+  function switchMode(newMode) {
+    if (mode === newMode) return;
+    mode = newMode;
+    singleModeBtn.classList.toggle('active', mode === 'single');
+    multiModeBtn.classList.toggle('active', mode === 'multi');
+    buildShops(mode === 'single' ? PLAYER_COUNT_SINGLE : PLAYER_COUNT_MULTI);
+    setTemplateForCurrentMode();
+  }
+  singleModeBtn.addEventListener('click', () => switchMode('single'));
+  multiModeBtn.addEventListener('click', () => switchMode('multi'));
+
+  const pickFolderBtn = document.getElementById('pickFolderBtn');
+  const saveBtn = document.getElementById('saveBtn');
+  const loadBtn = document.getElementById('loadBtn');
+  const folderStatus = document.getElementById('folderStatus');
+
+  function updateFolderStatus() {
+    if (dirHandle) {
+      folderStatus.textContent = '已选文件夹：' + dirHandle.name;
+      saveBtn.disabled = false;
+      loadBtn.disabled = false;
+    } else {
+      folderStatus.textContent = '未选择文件夹';
+      saveBtn.disabled = true;
+      loadBtn.disabled = true;
+    }
+  }
+  pickFolderBtn.addEventListener('click', async () => {
+    if (!window.showDirectoryPicker) {
+      alert('当前浏览器不支持选择文件夹，请用 Chrome/Edge 打开');
+      return;
+    }
+    try {
+      dirHandle = await window.showDirectoryPicker();
+      updateFolderStatus();
+    } catch (e) { /* 取消 */ }
+  });
+  saveBtn.addEventListener('click', async () => {
+    if (!dirHandle) { alert('请先选择保存文件夹！'); return; }
+    try {
+      const perm = await dirHandle.requestPermission({ mode: 'readwrite' });
+      if (perm !== 'granted') { alert('没有文件夹写入权限'); return; }
+      const fileHandle = await dirHandle.getFileHandle(SAVE_FILENAME, { create: true });
+      const writable = await fileHandle.createWritable();
+      const payload = { version:3, mode, playerCount: shops.length, players: shops.map(s => s.collectSave()), savedAt: Date.now() };
+      await writable.write(JSON.stringify(payload, null, 2));
+      await writable.close();
+      alert(`💾 已保存 ${shops.length} 个玩家到 ${dirHandle.name}/${SAVE_FILENAME}`);
+    } catch (e) {
+      alert('保存失败：' + e.message);
+    }
+  });
+  loadBtn.addEventListener('click', async () => {
+    if (!dirHandle) { alert('请先选择保存文件夹！'); return; }
+    try {
+      const fileHandle = await dirHandle.getFileHandle(SAVE_FILENAME);
+      const file = await fileHandle.getFile();
+      const data = JSON.parse(await file.text());
+      applyPayload(data);
+      alert(`📂 已从 ${SAVE_FILENAME} 读取 ${data.players.length} 个玩家`);
+    } catch (e) {
+      alert('读取失败：' + e.message + '（文件可能不存在）');
+    }
+  });
+
+  const jsonTextarea = document.getElementById('jsonTextarea');
+  const jsonStatus = document.getElementById('jsonStatus');
+  const exportJsonBtn = document.getElementById('exportJsonBtn');
+  const loadJsonBtn = document.getElementById('loadJsonBtn');
+  const fillTemplateBtn = document.getElementById('fillTemplateBtn');
+
+  function setJsonStatus(msg, ok) {
+    jsonStatus.textContent = msg;
+    jsonStatus.className = 'json-status ' + (ok ? 'ok' : 'err');
+  }
+  function buildPayload() {
+    return {
+      version: 3, mode, playerCount: shops.length,
+      players: shops.map(s => s.collectSave()), savedAt: Date.now()
+    };
+  }
+  function setTemplateForCurrentMode() {
+    const tpl = buildBlankTemplate(mode);
+    jsonTextarea.value = JSON.stringify(tpl, null, 2);
+    setJsonStatus(`已重置为${mode === 'multi' ? '多人（3 玩家）' : '单人（1 玩家）'}空白模板（v3：三种缸）。改完点「从文本框加载存档」生效。`, true);
+  }
+  function applyPayload(data) {
+    if (!data || typeof data !== 'object' || !Array.isArray(data.players)) {
+      throw new Error('缺少 players 数组');
+    }
+    const n = Math.max(1, data.players.length);
+    const targetMode = n > 1 ? 'multi' : 'single';
+    if (mode !== targetMode) {
+      mode = targetMode;
+      singleModeBtn.classList.toggle('active', mode === 'single');
+      multiModeBtn.classList.toggle('active', mode === 'multi');
+    }
+    buildShops(n);
+    shops.forEach((s, i) => { if (data.players[i]) s.applySave(data.players[i]); });
+  }
+  exportJsonBtn.addEventListener('click', () => {
+    jsonTextarea.value = JSON.stringify(buildPayload(), null, 2);
+    setJsonStatus(`已导出当前 ${shops.length} 个玩家存档（v3）到文本框。`, true);
+  });
+  fillTemplateBtn.addEventListener('click', setTemplateForCurrentMode);
+  loadJsonBtn.addEventListener('click', () => {
+    const text = jsonTextarea.value.trim();
+    if (!text) { setJsonStatus('文本框是空的，先点「重置为空白模板」。', false); return; }
+    let data;
+    try { data = JSON.parse(text); }
+    catch (e) { setJsonStatus('JSON 解析失败：' + e.message, false); return; }
+    try { applyPayload(data); setJsonStatus(`✅ 已从文本框加载 ${data.players.length} 个玩家存档（v3）。`, true); }
+    catch (e) { setJsonStatus('加载失败：' + e.message, false); }
+  });
+
+  buildShops(PLAYER_COUNT_SINGLE);
+  updateFolderStatus();
+  jsonTextarea.value = JSON.stringify(buildBlankTemplate('single'), null, 2);
+  setJsonStatus('文本框已内置单人模式空白模板（v3：三种缸）。可直接修改后点「从文本框加载存档」。', true);
+})();
+</script>
+</body>
+</html>
